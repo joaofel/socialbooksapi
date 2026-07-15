@@ -6,11 +6,11 @@ Aplicação para aprendizado Webservice Rest.
 
 Ferramentas utilizadas:
 
-- Spring Boot;
+- Spring Boot 4;
 - Spring Security;
 - Spring Rest;
 - Spring JPA;
-- JAVA 8;
+- Java 21;
 - H2;
 
 Pendências:
