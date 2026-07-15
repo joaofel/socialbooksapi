@@ -1,6 +1,6 @@
 package com.joaofeliciano.socialbooks.handler;
 
-import jakarta.servlet.http.HttpServletRequest;
+import java.time.Instant;
 
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
@@ -17,54 +17,32 @@ import com.joaofeliciano.socialbooks.services.exceptions.LivroNotFoundException;
 public class ResourceExceptionHandler {
 
 	@ExceptionHandler(LivroNotFoundException.class)
-	public ResponseEntity<DetalhesErro> handleLivroNotFound(LivroNotFoundException e,
-													HttpServletRequest request) {
-		
-		DetalhesErro erro = new DetalhesErro();
-		erro.setStatus(404l);
-		erro.setTimestamp(System.currentTimeMillis());
-		erro.setTitulo("O livro não pode ser encontrado.");
-		erro.setMensagemDesenvolvedor("http://erros.socialbooks.com/404");
-		
-		return ResponseEntity.status(HttpStatus.NOT_FOUND).body(erro);
+	public ResponseEntity<DetalhesErro> handleLivroNotFound(LivroNotFoundException e) {
+		return build(HttpStatus.NOT_FOUND, "O livro não pode ser encontrado.", e);
 	}
-	
+
 	@ExceptionHandler(AutorExistenteException.class)
-	public ResponseEntity<DetalhesErro> handleAutorExistente(AutorExistenteException e,
-													HttpServletRequest request) {
-		
-		DetalhesErro erro = new DetalhesErro();
-		erro.setStatus(409l);
-		erro.setTimestamp(System.currentTimeMillis());
-		erro.setTitulo("Autor já existente.");
-		erro.setMensagemDesenvolvedor("http://erros.socialbooks.com/409");
-		
-		return ResponseEntity.status(HttpStatus.CONFLICT).body(erro);
+	public ResponseEntity<DetalhesErro> handleAutorExistente(AutorExistenteException e) {
+		return build(HttpStatus.CONFLICT, "Autor já existente.", e);
 	}
-	
+
 	@ExceptionHandler(AutorNotFoundException.class)
-	public ResponseEntity<DetalhesErro> handleAutorNotFound(AutorNotFoundException e,
-													HttpServletRequest request) {
-		
-		DetalhesErro erro = new DetalhesErro();
-		erro.setStatus(404l);
-		erro.setTimestamp(System.currentTimeMillis());
-		erro.setTitulo("O autor não pode ser encontrado.");
-		erro.setMensagemDesenvolvedor("http://erros.socialbooks.com/404");
-		
-		return ResponseEntity.status(HttpStatus.NOT_FOUND).body(erro);
+	public ResponseEntity<DetalhesErro> handleAutorNotFound(AutorNotFoundException e) {
+		return build(HttpStatus.NOT_FOUND, "O autor não pode ser encontrado.", e);
 	}
-	
+
 	@ExceptionHandler(DataIntegrityViolationException.class)
-	public ResponseEntity<DetalhesErro> handleDataIntegrityViolation(DataIntegrityViolationException e,
-													HttpServletRequest request) {
-		
+	public ResponseEntity<DetalhesErro> handleDataIntegrityViolation(DataIntegrityViolationException e) {
+		return build(HttpStatus.BAD_REQUEST, "Requisição inválida.", e);
+	}
+
+	private ResponseEntity<DetalhesErro> build(HttpStatus status, String titulo, Exception e) {
 		DetalhesErro erro = new DetalhesErro();
-		erro.setStatus(400l);
-		erro.setTimestamp(System.currentTimeMillis());
-		erro.setTitulo("Requisição inválida.");
-		erro.setMensagemDesenvolvedor("http://erros.socialbooks.com/400");
-		
-		return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(erro);
+		erro.setStatus(status.value());
+		erro.setTimestamp(Instant.now());
+		erro.setTitulo(titulo);
+		erro.setMensagemDesenvolvedor(e.getMessage());
+
+		return ResponseEntity.status(status).body(erro);
 	}
 }

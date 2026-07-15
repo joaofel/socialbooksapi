@@ -58,7 +58,7 @@ class AutoresServiceTest {
 	void deveLancarExcecaoAoSalvarAutorExistente() {
 		Autor autor = new Autor();
 		autor.setId(1L);
-		when(autoresRepository.findById(1L)).thenReturn(Optional.of(autor));
+		when(autoresRepository.existsById(1L)).thenReturn(true);
 
 		assertThatThrownBy(() -> autoresService.salvar(autor))
 				.isInstanceOf(AutorExistenteException.class);

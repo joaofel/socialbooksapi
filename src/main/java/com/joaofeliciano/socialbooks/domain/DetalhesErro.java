@@ -1,41 +1,43 @@
 package com.joaofeliciano.socialbooks.domain;
 
+import java.time.Instant;
+
 public class DetalhesErro {
 
 	private String titulo;
-	private Long status;
-	private Long timestamp;
+	private int status;
+	private Instant timestamp;
 	private String mensagemDesenvolvedor;
-	
+
 	public String getTitulo() {
 		return titulo;
 	}
-	
+
 	public void setTitulo(String titulo) {
 		this.titulo = titulo;
 	}
-	
-	public Long getStatus() {
+
+	public int getStatus() {
 		return status;
 	}
-	
-	public void setStatus(Long status) {
+
+	public void setStatus(int status) {
 		this.status = status;
 	}
-	
-	public Long getTimestamp() {
+
+	public Instant getTimestamp() {
 		return timestamp;
 	}
-	
-	public void setTimestamp(Long timestamp) {
+
+	public void setTimestamp(Instant timestamp) {
 		this.timestamp = timestamp;
 	}
-	
+
 	public String getMensagemDesenvolvedor() {
 		return mensagemDesenvolvedor;
 	}
-	
+
 	public void setMensagemDesenvolvedor(String mensagemDesenvolvedor) {
 		this.mensagemDesenvolvedor = mensagemDesenvolvedor;
-	}	
+	}
 }

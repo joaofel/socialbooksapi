@@ -2,7 +2,6 @@ package com.joaofeliciano.socialbooks.services;
 
 import java.util.List;
 
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.joaofeliciano.socialbooks.domain.Autor;
@@ -13,21 +12,20 @@ import com.joaofeliciano.socialbooks.services.exceptions.AutorNotFoundException;
 @Service
 public class AutoresService {
 
-	@Autowired
-	private AutoresRepository autoresRepository;
-	
-	public List<Autor> listar() {
-		 return autoresRepository.findAll();			 
-	}
-	
-	public Autor salvar(Autor autor) {
-		
-		if(autor.getId() != null) {
-			Autor a = autoresRepository.findById(autor.getId()).orElse(null);
+	private final AutoresRepository autoresRepository;
 
-			if(a != null) {
-				throw new AutorExistenteException("O autor já existe.");
-			}
+	public AutoresService(AutoresRepository autoresRepository) {
+		this.autoresRepository = autoresRepository;
+	}
+
+	public List<Autor> listar() {
+		return autoresRepository.findAll();
+	}
+
+	public Autor salvar(Autor autor) {
+
+		if(autor.getId() != null && autoresRepository.existsById(autor.getId())) {
+			throw new AutorExistenteException("O autor já existe.");
 		}
 
 		return autoresRepository.save(autor);

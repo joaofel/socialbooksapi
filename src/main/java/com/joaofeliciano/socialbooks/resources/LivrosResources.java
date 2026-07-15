@@ -4,19 +4,19 @@ import java.net.URI;
 import java.util.List;
 import java.util.concurrent.TimeUnit;
 
-import jakarta.validation.Valid;
-
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.CacheControl;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.CrossOrigin;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
@@ -24,67 +24,72 @@ import com.joaofeliciano.socialbooks.domain.Comentario;
 import com.joaofeliciano.socialbooks.domain.Livro;
 import com.joaofeliciano.socialbooks.services.LivrosService;
 
+import jakarta.validation.Valid;
+
 @RestController
 @RequestMapping("/livros")
 public class LivrosResources {
-	
-	@Autowired
-	private LivrosService livroService;
+
+	private final LivrosService livroService;
+
+	public LivrosResources(LivrosService livroService) {
+		this.livroService = livroService;
+	}
 
 	@CrossOrigin
-	@RequestMapping(method = RequestMethod.GET)
+	@GetMapping
 	public ResponseEntity<List<Livro>> listar() {
 		return ResponseEntity.status(HttpStatus.OK).body(livroService.listar());
 	}
-	
-	@RequestMapping(method = RequestMethod.POST)
+
+	@PostMapping
 	public ResponseEntity<Void> salvar(@Valid @RequestBody Livro livro) {
-		
+
 		livro = livroService.salvar(livro);
-		
+
 		URI uri = ServletUriComponentsBuilder.fromCurrentRequest()
 				.path("/{id}").buildAndExpand(livro.getId()).toUri();
-		
+
 		return ResponseEntity.created(uri).build();
 	}
-	
-	@RequestMapping(value = "/{id}", method = RequestMethod.GET)
-	public ResponseEntity<?> buscar(@PathVariable Long id) {
+
+	@GetMapping("/{id}")
+	public ResponseEntity<Livro> buscar(@PathVariable Long id) {
 		Livro livro = livroService.buscar(id);
-		
+
 		CacheControl cacheControl = CacheControl.maxAge(20, TimeUnit.SECONDS);
-		
+
 		return ResponseEntity.status(HttpStatus.OK).cacheControl(cacheControl).body(livro);
 	}
-	
-	@RequestMapping(value = "/{id}", method = RequestMethod.DELETE)
+
+	@DeleteMapping("/{id}")
 	public ResponseEntity<Void> deletar(@PathVariable Long id) {
 		livroService.deletar(id);
 		return ResponseEntity.noContent().build();
 	}
-	
-	@RequestMapping(value = "/{id}", method = RequestMethod.PUT)
+
+	@PutMapping("/{id}")
 	public ResponseEntity<Void> atualizar(@RequestBody Livro livro, @PathVariable Long id) {
 		livro.setId(id);
 		livroService.atualizar(livro);
 		return ResponseEntity.noContent().build();
 	}
-	
-	@RequestMapping(value = "/{id}/comentarios", method = RequestMethod.POST)
-	public ResponseEntity<Void> adicionarComentario(@PathVariable("id") Long livroId, 
+
+	@PostMapping("/{id}/comentarios")
+	public ResponseEntity<Void> adicionarComentario(@PathVariable("id") Long livroId,
 									@RequestBody Comentario comentario) {
-		
+
 		Authentication auth = SecurityContextHolder.getContext().getAuthentication();
-		
+
 		comentario.setUsuario(auth.getName());
 		livroService.salvarComentario(livroId, comentario);
-		
+
 		URI uri = ServletUriComponentsBuilder.fromCurrentRequest().build().toUri();
-		
+
 		return ResponseEntity.created(uri).build();
 	}
-	
-	@RequestMapping(value = "/{id}/comentarios", method = RequestMethod.GET)
+
+	@GetMapping("/{id}/comentarios")
 	public ResponseEntity<List<Comentario>> listarComentarios(@PathVariable("id") Long livroId) {
 		List<Comentario> comentarios = livroService.listarComentarios(livroId);
 		return ResponseEntity.status(HttpStatus.OK).body(comentarios);
