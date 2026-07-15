@@ -23,23 +23,18 @@ public class AutoresService {
 	public Autor salvar(Autor autor) {
 		
 		if(autor.getId() != null) {
-			Autor a = autoresRepository.findOne(autor.getId());
-			
+			Autor a = autoresRepository.findById(autor.getId()).orElse(null);
+
 			if(a != null) {
 				throw new AutorExistenteException("O autor já existe.");
 			}
 		}
-		
+
 		return autoresRepository.save(autor);
 	}
-	
+
 	public Autor buscar(Long id) {
-		Autor autor = autoresRepository.findOne(id);
-		
-		if(autor == null) {
-			throw new AutorNotFoundException("O autor não pode ser encontrado.");
-		}
-		
-		return autor;
+		return autoresRepository.findById(id)
+				.orElseThrow(() -> new AutorNotFoundException("O autor não pode ser encontrado."));
 	}
 }

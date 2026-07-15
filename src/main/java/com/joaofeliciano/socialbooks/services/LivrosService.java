@@ -27,13 +27,8 @@ public class LivrosService {
 	}
 	
 	public Livro buscar(Long id) {
-		Livro livro = livrosRepository.findOne(id);
-		
-		if(livro == null) {
-			throw new LivroNotFoundException("O livro não pode ser encontrado.");
-		}
-		
-		return livro;
+		return livrosRepository.findById(id)
+				.orElseThrow(() -> new LivroNotFoundException("O livro não pode ser encontrado."));
 	}
 	
 	public Livro salvar(Livro livro) {
@@ -44,7 +39,7 @@ public class LivrosService {
 	public void deletar(Long id) {
 		
 		try{
-			livrosRepository.delete(id);
+			livrosRepository.deleteById(id);
 		}catch (EmptyResultDataAccessException e) {
 			throw new LivroNotFoundException("O livro não pode ser encontrado.");
 		}
